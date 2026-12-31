@@ -44,7 +44,8 @@ class _GaleriTab extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 0.95,
+            // Tinggi kartu ditambah agar judul & jumlah foto terbaca penuh
+            childAspectRatio: 0.72,
           ),
           itemCount: MockData.album.length,
           itemBuilder: (context, i) {
@@ -89,6 +90,7 @@ class _GaleriTab extends StatelessWidget {
                             fontSize: 12.5,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           '${a['jumlah']} foto • ${a['kategori']}',
                           style: TextStyle(
