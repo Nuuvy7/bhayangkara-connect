@@ -30,19 +30,19 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: _halaman),
-      floatingActionButton: FloatingActionButton.large(
-        // Scan QR = aksi utama absensi, ditonjolkan di tengah navigasi.
+      // Scan QR = aksi utama absensi: tetap menonjol namun ukuran proporsional.
+      floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.navy,
         foregroundColor: AppColors.gold,
         elevation: 4,
         onPressed: () => setState(() => _index = 2),
-        child: const Icon(Icons.qr_code_scanner, size: 34),
+        child: const Icon(Icons.qr_code_scanner, size: 26),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
         color: AppColors.navy,
         shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
+        notchMargin: 6,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
