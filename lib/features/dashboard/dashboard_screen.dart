@@ -4,6 +4,8 @@ import '../../core/data/mock_data.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/status_badge.dart';
+import '../attendance/attendance_recap_screen.dart';
+import '../archive/archive_screen.dart';
 import '../members/digital_card_screen.dart';
 import '../aspirations/aspirations_screen.dart';
 import '../events/events_screen.dart';
@@ -17,6 +19,7 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profil = MockData.profil;
+    final kegiatanTerdekat = MockData.kegiatan.first;
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -26,9 +29,7 @@ class DashboardScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             decoration: const BoxDecoration(
               color: AppColors.navy,
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(24),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
             ),
             child: Column(
               children: [
@@ -36,14 +37,19 @@ class DashboardScreen extends StatelessWidget {
                   children: [
                     const AppLogo(size: 44),
                     const SizedBox(width: 12),
+                    // Satu baris — hanya menyusut jika layar sangat sempit
                     const Expanded(
-                      child: Text(
-                        'Bhayangkara\nConnect',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          height: 1.2,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Bhayangkara Connect',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ),
@@ -81,10 +87,11 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
+                    // Avatar: navy dengan ikon emas (konsisten dengan Profil)
                     const CircleAvatar(
                       radius: 24,
-                      backgroundColor: AppColors.gold,
-                      child: Icon(Icons.person, color: AppColors.navyDark),
+                      backgroundColor: AppColors.navySoft,
+                      child: Icon(Icons.person, color: AppColors.gold),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -108,7 +115,7 @@ class DashboardScreen extends StatelessWidget {
                           Text(
                             '${profil['krida']} • ${profil['pangkalan']}',
                             style: const TextStyle(
-                                color: AppColors.gold, fontSize: 11),
+                                color: AppColors.goldText, fontSize: 11),
                           ),
                         ],
                       ),
@@ -122,30 +129,26 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
 
-          // --- Akses Cepat ---
+          // --- Akses Cepat: mengisi fungsi yang TIDAK ada di navigasi bawah ---
           SectionHeader(title: 'Akses Cepat'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                _quickAccess(context, Icons.qr_code_scanner, 'Scan QR', AppColors.navy,
-                    () => _pindahTab(context, 2)),
-                _quickAccess(context, Icons.badge_outlined, 'Kartu Anggota', AppColors.goldSoft,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
-                _quickAccess(context, Icons.school_outlined, 'Akademi', AppColors.navy,
-                    () => _pindahTab(context, 3)),
-                _quickAccess(context, Icons.campaign_outlined, 'Aspirasi', AppColors.goldSoft,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
+                _quickAccess(context, Icons.fact_check_outlined, 'Rekap Hadir',
+                    AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRecapScreen()))),
+                _quickAccess(context, Icons.badge_outlined, 'Kartu Anggota',
+                    AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
+                _quickAccess(context, Icons.folder_outlined, 'E-Arsip',
+                    AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchiveScreen()))),
+                _quickAccess(context, Icons.campaign_outlined, 'Aspirasi',
+                    AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
               ],
             ),
           ),
 
           // --- Pengumuman ---
-          SectionHeader(
-            title: 'Pengumuman',
-            actionLabel: 'Lihat Semua',
-            onAction: () {},
-          ),
+          SectionHeader(title: 'Pengumuman', actionLabel: 'Lihat Semua'),
           ...MockData.pengumuman.map((p) => Card(
                 child: ListTile(
                   title: Text(
@@ -172,64 +175,34 @@ class DashboardScreen extends StatelessWidget {
           SectionHeader(
             title: 'Kegiatan Terdekat',
             actionLabel: 'Lihat Semua',
-            onAction: () => _pindahTab(context, 1),
+            onAction: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const EventsScreen())),
           ),
-          Builder(builder: (context) {
-            final e = MockData.kegiatan.first;
-            return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.navy,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(Icons.event,
-                              color: AppColors.gold, size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            e['judul'] as String,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 15),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text('${e['tanggal']} • ${e['jam']}',
-                        style: const TextStyle(fontSize: 12.5)),
-                    Text('Lokasi: ${e['lokasi']}',
-                        style: const TextStyle(fontSize: 12.5)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Saka Point: +10 • ${e['peserta']} peserta terdaftar',
-                      style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.goldSoft,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ],
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            child: ListTile(
+              title: Text(
+                kegiatanTerdekat['judul'] as String,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${kegiatanTerdekat['tanggal']} • ${kegiatanTerdekat['jam']}\n'
+                  '${kegiatanTerdekat['lokasi']} • +${kegiatanTerdekat['poin']} poin',
+                  style: const TextStyle(fontSize: 12, height: 1.4),
                 ),
               ),
-            );
-          }),
-
-          // --- Saka Point ringkas ---
-          SectionHeader(
-            title: 'Saka Point',
-            actionLabel: 'Riwayat',
-            onAction: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const PointsScreen())),
+              isThreeLine: true,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const EventsScreen())),
+            ),
           ),
+
+          // --- Saka Point ringkas (satu kartu, satu aksi) ---
+          SectionHeader(title: 'Saka Point'),
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             child: ListTile(
@@ -239,10 +212,10 @@ class DashboardScreen extends StatelessWidget {
                   color: AppColors.gold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.stars, color: AppColors.goldSoft),
+                child: const Icon(Icons.stars, color: AppColors.goldText),
               ),
               title: Text(
-                '${profil['poin']} Poin',
+                '${profil['poin']} poin',
                 style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 18,
@@ -251,10 +224,9 @@ class DashboardScreen extends StatelessWidget {
               subtitle: const Text('2 badge tercapai • Peringkat 5 dari 46',
                   style: TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.chevron_right),
+              // Satu titik aksi: ketuk kartu -> riwayat poin lengkap
               onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const PointsScreen())),
+                  context, MaterialPageRoute(builder: (_) => const PointsScreen())),
             ),
           ),
         ],
@@ -294,13 +266,6 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  /// Buka daftar kegiatan lengkap dari dashboard.
-  void _pindahTab(BuildContext context, int index) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const EventsScreen()),
     );
   }
 }

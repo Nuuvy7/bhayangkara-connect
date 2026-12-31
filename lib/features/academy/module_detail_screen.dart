@@ -49,7 +49,7 @@ class ModuleDetailScreen extends StatelessWidget {
                     'Reward: +${data['poin']} poin setelah lulus kuis (batas 3 percobaan).',
                     style: const TextStyle(
                         fontSize: 12,
-                        color: AppColors.goldSoft,
+                        color: AppColors.goldText,
                         fontWeight: FontWeight.w600),
                   ),
                 ],

@@ -110,6 +110,21 @@ class _AspirationFormScreenState extends State<AspirationFormScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: AppColors.gold.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'Aspirasimu ditujukan kepada Dewan Saka & Pamong Saka. '
+              'Sampaikan dengan bahasa yang santun — seluruh pesan '
+              'dimoderasi agar komunikasi tetap sehat.',
+              style: TextStyle(fontSize: 12, height: 1.4),
+            ),
+          ),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(

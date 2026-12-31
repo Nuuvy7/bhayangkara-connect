@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/status_badge.dart';
+import '../attendance/leave_request_screen.dart';
 
-/// Detail kegiatan: informasi lengkap + tombol pendaftaran (PRD 3.4).
+/// Detail kegiatan: informasi lengkap, kuota, status keikutsertaan,
+/// catatan dispensasi, dan tombol pendaftaran (PRD 3.4).
 class EventDetailScreen extends StatelessWidget {
   final Map<String, dynamic> data;
   const EventDetailScreen({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
+    final terdaftar = data['terdaftarSaya'] == true;
+    final pengurus = data['pengurus'] == true;
+    final sisa = (data['max'] as int) - (data['peserta'] as int);
+
     return Scaffold(
       appBar: AppBar(title: Text(data['judul'] as String)),
       body: ListView(
@@ -21,69 +27,110 @@ class EventDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       StatusBadge(
-                        label: data['tipe'] as String,
-                        color: AppColors.navy,
-                      ),
-                      const SizedBox(width: 8),
+                          label: data['tipe'] as String, color: AppColors.navy),
                       StatusBadge(
-                        label: data['status'] as String,
-                        color: StatusBadge.warnaStatus(
-                            (data['status'] as String).toLowerCase()),
+                          label: pengurus ? 'Khusus Pengurus' : 'Umum',
+                          color: pengurus ? AppColors.warning : AppColors.navySoft),
+                      StatusBadge(
+                        label: terdaftar
+                            ? 'Kamu Terdaftar'
+                            : (data['status'] as String),
+                        color: terdaftar
+                            ? AppColors.success
+                            : StatusBadge.warnaStatus(
+                                (data['status'] as String).toLowerCase()),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  const _InfoRow(
+                  const SizedBox(height: 14),
+                  _InfoRow(
                       icon: Icons.calendar_month_outlined,
                       label: 'Tanggal',
-                      nilai: null),
-                  _InfoText(nilai: data['tanggal'] as String),
-                  const SizedBox(height: 8),
-                  const _InfoRow(
+                      nilai: data['tanggal'] as String),
+                  _InfoRow(
                       icon: Icons.schedule_outlined,
                       label: 'Waktu',
-                      nilai: null),
-                  _InfoText(nilai: data['jam'] as String),
-                  const SizedBox(height: 8),
-                  const _InfoRow(
+                      nilai: data['jam'] as String),
+                  _InfoRow(
                       icon: Icons.place_outlined,
                       label: 'Lokasi',
-                      nilai: null),
-                  _InfoText(nilai: data['lokasi'] as String),
-                  const SizedBox(height: 8),
-                  const _InfoRow(
+                      nilai: data['lokasi'] as String),
+                  _InfoRow(
                       icon: Icons.groups_outlined,
                       label: 'Peserta',
-                      nilai: null),
-                  _InfoText(nilai: '${data['peserta']} anggota terdaftar'),
-                  const SizedBox(height: 8),
-                  const _InfoRow(
+                      nilai:
+                          '${data['peserta']} dari ${data['max']} kuota (sisa $sisa)'),
+                  _InfoRow(
                       icon: Icons.stars_outlined,
                       label: 'Saka Point',
-                      nilai: null),
-                  const _InfoText(nilai: '+10 poin untuk kehadiran'),
+                      nilai: '+${data['poin']} poin untuk kehadiran'),
                 ],
               ),
             ),
           ),
+
+          // Catatan dispensasi / izin (kegiatan jam sekolah / malam)
+          if (data['catatan'] != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: AppColors.warning.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline,
+                      size: 18, color: AppColors.warning),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      data['catatan'] as String,
+                      style: const TextStyle(fontSize: 12, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 16),
+          // Aksi utama menyesuaikan status keikutsertaan
           FilledButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text(
-                        'Pendaftaran berhasil (mock) — integrasi backend menyusul.')),
-              );
-            },
-            icon: const Icon(Icons.how_to_reg_outlined),
-            label: const Text('Daftar Kegiatan'),
+            onPressed: terdaftar
+                ? null
+                : () {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(
+                          'Pendaftaran "${data['judul']}" berhasil (contoh) — '
+                          'integrasi backend menyusul.'),
+                      backgroundColor: AppColors.success,
+                    ));
+                  },
+            icon: Icon(terdaftar
+                ? Icons.check_circle_outline
+                : Icons.how_to_reg_outlined),
+            label: Text(terdaftar
+                ? 'Kamu Sudah Terdaftar'
+                : (sisa > 0 ? 'Daftar Kegiatan' : 'Kuota Penuh')),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) =>
+                      LeaveRequestScreen(eventTitle: data['judul'] as String)),
+            ),
             icon: const Icon(Icons.edit_note_outlined),
             label: const Text('Ajukan Izin Tidak Hadir'),
           ),
@@ -96,37 +143,36 @@ class EventDetailScreen extends StatelessWidget {
 class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String? nilai;
-  const _InfoRow({required this.icon, required this.label, this.nilai});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: AppColors.navy),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 12.5,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoText extends StatelessWidget {
   final String nilai;
-  const _InfoText({required this.nilai});
+  const _InfoRow({required this.icon, required this.label, required this.nilai});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 22),
-      child: Text(nilai, style: const TextStyle(fontSize: 13)),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: AppColors.navy),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 82,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(nilai,
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w500)),
+          ),
+        ],
+      ),
     );
   }
 }

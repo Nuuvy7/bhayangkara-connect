@@ -14,6 +14,11 @@ class Formatters {
       '${d.day} ${_bulan[d.month - 1]} ${d.year} • '
       '${d.hour.toString().padLeft(2, '0')}.${d.minute.toString().padLeft(2, '0')}';
 
+  /// Nama bulan penuh, contoh: "Mei".
+  static String bulan(DateTime d) =>
+      const ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+        'Agustus', 'September', 'Oktober', 'November', 'Desember'][d.month - 1];
+
   /// Nama hari dalam Bahasa Indonesia.
   static String hari(DateTime d) =>
       const ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][d.weekday - 1];

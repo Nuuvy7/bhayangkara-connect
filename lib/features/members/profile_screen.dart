@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/data/mock_data.dart';
 import '../../core/widgets/status_badge.dart';
+import '../../core/widgets/section_header.dart';
 import '../auth/auth_controller.dart';
 import '../attendance/attendance_recap_screen.dart';
 import '../points/points_screen.dart';
 import '../archive/archive_screen.dart';
 import '../members/members_list_screen.dart';
+import '../aspirations/aspirations_screen.dart';
 import 'digital_card_screen.dart';
 
-/// Tab Profil: data diri, menu administratif sesuai peran, dan keluar.
+/// Tab Profil: data diri lengkap, menu terkelompokkan per peran, dan keluar.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -22,58 +24,96 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // --- Kartu identitas lengkap ---
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 32,
-                    backgroundColor: AppColors.navy,
-                    child:
-                        Icon(Icons.person, color: AppColors.gold, size: 36),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          p['nama'] as String,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
+                  Row(
+                    children: [
+                      // Avatar navy + ikon emas (konsisten dengan Beranda)
+                      const CircleAvatar(
+                        radius: 32,
+                        backgroundColor: AppColors.navySoft,
+                        child: Icon(Icons.person,
+                            color: AppColors.gold, size: 36),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p['nama'] as String,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(p['nomor'] as String,
+                                style: const TextStyle(fontSize: 12)),
+                            const SizedBox(height: 6),
+                            StatusBadge(
+                                label: p['status'] as String,
+                                color: AppColors.success),
+                          ],
                         ),
-                        Text(p['nomor'] as String,
-                            style: const TextStyle(fontSize: 12)),
-                        const SizedBox(height: 6),
-                        StatusBadge(
-                            label: p['status'] as String,
-                            color: AppColors.success),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20),
+                  _infoRow(Icons.groups_outlined, 'Krida', p['krida'] as String),
+                  _infoRow(Icons.school_outlined, 'Pangkalan', p['pangkalan'] as String),
+                  _infoRow(Icons.workspace_premium_outlined, 'Jabatan', p['jabatan'] as String),
+                  TextButton.icon(
+                    onPressed: () {
+                      // TODO(backend): unggah avatar + edit profil terhubung Supabase.
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('Edit profil tersedia saat backend aktif.')),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: const Text('Edit Profil & Foto'),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
+
+          // --- Akun Anggota ---
+          const SectionHeader(title: 'Akun Anggota'),
           _menu(context, Icons.badge_outlined, 'Kartu Anggota Digital',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
           _menu(context, Icons.fact_check_outlined, 'Rekap Kehadiran',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRecapScreen()))),
-          _menu(context, Icons.stars_outlined, 'Saka Point & Penghargaan',
+          _menu(context, Icons.stars_outlined, 'Saka Point',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PointsScreen()))),
+          _menu(context, Icons.campaign_outlined, 'Aspirasi Saya',
+              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
+
+          // --- Pengurus & Arsip ---
+          const SectionHeader(title: 'Pengurus & Arsip'),
           _menu(context, Icons.folder_outlined, 'Dokumentasi & E-Arsip',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchiveScreen()))),
-          _menu(context, Icons.people_outline, 'Database Anggota (Pengurus)',
+          _menu(context, Icons.people_outline, 'Database Anggota',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembersListScreen()))),
+
+          // --- Pengaturan ---
+          const SectionHeader(title: 'Pengaturan'),
+          _menu(context, Icons.notifications_outlined, 'Pengaturan Notifikasi', () {}),
           _menu(context, Icons.lock_outline, 'Ubah Kata Sandi', () {}),
+          _menu(context, Icons.help_outline, 'Bantuan & Kontak Pembina', () {}),
+
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+            // Garis merah tipis agar proporsional, bukan hitam tebal
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+            ),
             onPressed: () {
               ref.read(authControllerProvider.notifier).logout();
             },
@@ -82,9 +122,32 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Bhayangkara Connect v0.1.0 (Fase 1 UI)',
+            'Bhayangkara Connect v0.1.1 (Fase 1 UI)',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String label, String nilai) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: AppColors.navy),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 88,
+            child: Text(label,
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary)),
+          ),
+          Expanded(
+            child: Text(nilai,
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -94,7 +157,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget _menu(BuildContext context, IconData icon, String label,
       VoidCallback onTap) {
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
       child: ListTile(
         leading: Icon(icon, color: AppColors.navy),
         title: Text(label, style: const TextStyle(fontSize: 14)),

@@ -140,7 +140,8 @@ class DigitalCardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                'Tunjukkan kartu ini kepada panitia saat presensi manual.',
+                'Tunjukkan kartu ini kepada panitia saat presensi manual.\n'
+                'Kartu tetap dapat dibuka tanpa sinyal (tersimpan offline).',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
             ],

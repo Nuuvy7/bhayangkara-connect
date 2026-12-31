@@ -6,6 +6,7 @@ import '../../core/widgets/status_badge.dart';
 import 'event_detail_screen.dart';
 
 /// Kalender & daftar kegiatan (PRD 3.4).
+/// Tanggal ditampilkan lengkap dengan bulan & tahun agar tidak ambigu.
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
 
@@ -16,7 +17,9 @@ class EventsScreen extends StatefulWidget {
 class _EventsScreenState extends State<EventsScreen> {
   String _filter = 'Semua';
 
-  static const _filters = ['Semua', 'Latihan Rutin', 'Kegiatan', 'Rapat', 'Sosialisasi'];
+  static const _filters = [
+    'Semua', 'Latihan Rutin', 'Acara Khusus', 'Rapat', 'Sosialisasi',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,6 @@ class _EventsScreenState extends State<EventsScreen> {
       appBar: AppBar(title: const Text('Kegiatan & Jadwal')),
       body: Column(
         children: [
-          // Filter kategori
           SizedBox(
             height: 44,
             child: ListView(
@@ -57,6 +59,10 @@ class _EventsScreenState extends State<EventsScreen> {
               itemCount: semua.length,
               itemBuilder: (context, i) {
                 final e = semua[i];
+                final dt = e['tanggal_dt'] as DateTime;
+                final sisa = (e['max'] as int) - (e['peserta'] as int);
+                final terdaftar = e['terdaftarSaya'] == true;
+                final pengurus = e['pengurus'] == true;
                 return Card(
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -70,10 +76,10 @@ class _EventsScreenState extends State<EventsScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Kotak tanggal
+                          // Kotak tanggal: hari, angka, bulan & tahun
                           Container(
-                            width: 52,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            width: 56,
+                            padding: const EdgeInsets.symmetric(vertical: 7),
                             decoration: BoxDecoration(
                               color: AppColors.navy,
                               borderRadius: BorderRadius.circular(12),
@@ -81,7 +87,12 @@ class _EventsScreenState extends State<EventsScreen> {
                             child: Column(
                               children: [
                                 Text(
-                                  '${(e['tanggal_dt'] as DateTime).day}',
+                                  Formatters.hari(dt),
+                                  style: const TextStyle(
+                                      color: AppColors.white, fontSize: 9),
+                                ),
+                                Text(
+                                  '${dt.day}',
                                   style: const TextStyle(
                                     color: AppColors.gold,
                                     fontSize: 18,
@@ -89,9 +100,9 @@ class _EventsScreenState extends State<EventsScreen> {
                                   ),
                                 ),
                                 Text(
-                                  Formatters.hari(e['tanggal_dt'] as DateTime),
+                                  '${Formatters.bulan(dt).substring(0, 3)} ${dt.year}',
                                   style: const TextStyle(
-                                      color: AppColors.white, fontSize: 9),
+                                      color: AppColors.white, fontSize: 8.5),
                                 ),
                               ],
                             ),
@@ -112,10 +123,14 @@ class _EventsScreenState extends State<EventsScreen> {
                                         ),
                                       ),
                                     ),
+                                    // Status keikutsertaan akun demo
                                     StatusBadge(
-                                      label: e['status'] as String,
-                                      color: StatusBadge.warnaStatus(
-                                          (e['status'] as String).toLowerCase()),
+                                      label: terdaftar ? 'Terdaftar' : (e['status'] as String),
+                                      color: terdaftar
+                                          ? AppColors.success
+                                          : StatusBadge.warnaStatus(
+                                              (e['status'] as String)
+                                                  .toLowerCase()),
                                     ),
                                   ],
                                 ),
@@ -124,16 +139,87 @@ class _EventsScreenState extends State<EventsScreen> {
                                     style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey.shade600)),
-                                Text('📍 ${e['lokasi']}',
-                                    style: const TextStyle(fontSize: 12)),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${e['peserta']} peserta terdaftar',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.goldSoft,
-                                    fontWeight: FontWeight.w600,
+                                const SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    Icon(Icons.place_outlined,
+                                        size: 13,
+                                        color: Colors.grey.shade600),
+                                    const SizedBox(width: 3),
+                                    Expanded(
+                                      child: Text(e['lokasi'] as String,
+                                          style: const TextStyle(
+                                              fontSize: 12)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    // Pembeda kegiatan pengurus / umum
+                                    if (pengurus)
+                                      const StatusBadge(
+                                          label: 'Khusus Pengurus',
+                                          color: AppColors.warning)
+                                    else
+                                      const StatusBadge(
+                                          label: 'Umum',
+                                          color: AppColors.navy),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      '${e['peserta']}/${e['max']} peserta',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppColors.goldText,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '+${e['poin']} poin',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppColors.goldText,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (e['catatan'] != null) ...[
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.warning
+                                          .withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      e['catatan'] as String,
+                                      style: const TextStyle(
+                                          fontSize: 10.5, height: 1.35),
+                                    ),
                                   ),
+                                ],
+                                const SizedBox(height: 6),
+                                // Petunjuk kartu bisa diketuk untuk detail
+                                Row(
+                                  children: [
+                                    Text(
+                                      terdaftar
+                                          ? 'Ketuk untuk detail & pengajuan izin'
+                                          : (sisa > 0
+                                              ? 'Ketuk untuk daftar ($sisa kuota tersisa)'
+                                              : 'Kuota penuh'),
+                                      style: TextStyle(
+                                          fontSize: 10.5,
+                                          color: Colors.grey.shade500),
+                                    ),
+                                    const Spacer(),
+                                    Icon(Icons.chevron_right,
+                                        size: 16, color: Colors.grey.shade500),
+                                  ],
                                 ),
                               ],
                             ),

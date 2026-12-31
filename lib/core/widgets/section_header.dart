@@ -36,7 +36,7 @@ class SectionHeader extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.goldSoft,
+                  color: AppColors.goldText,
                 ),
               ),
             ),

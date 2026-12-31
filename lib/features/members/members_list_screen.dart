@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/data/mock_data.dart';
 import '../../core/widgets/status_badge.dart';
+// CATATAN KEAMANAN: akses halaman ini wajib divalidasi role di sisi server
+// (RLS Supabase) saat backend aktif — menyembunyikan menu di UI saja
+// tidak cukup, sesuai evaluasi Pamong.
 
 /// Database anggota (untuk pengurus): pencarian + filter krida (PRD 3.2).
 class MembersListScreen extends StatefulWidget {
@@ -88,6 +91,8 @@ class _MembersListScreenState extends State<MembersListScreen> {
                     subtitle: Text(
                         '${a['nomor']} • ${a['krida']}',
                         style: const TextStyle(fontSize: 12)),
+                    // TODO(backend): ketuk kartu -> verifikasi anggota
+                    // via rpc_verify_member (hanya pengurus berwenang).
                     trailing: StatusBadge(
                       label: a['status'] as String,
                       color: pending
