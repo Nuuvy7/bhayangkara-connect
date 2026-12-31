@@ -1,0 +1,38 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# Environment & secret
+.env
+.env.*
+*.env
+!env.example
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/release/
+android/key.properties
+**/android/**/gradle-wrapper.jar
+*.jks
+*.keystore
+
+# iOS (diabaikan; out-of-scope tapi siap)
+ios/Pods/
+ios/.symlinks/
+
+# Lainnya
+*.log
+.DS_Store
+coverage/
