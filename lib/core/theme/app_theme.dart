@@ -106,6 +106,12 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: Colors.grey.shade200),
+      // Tab di atas AppBar navy: label putih agar selalu terbaca
+      tabBarTheme: const TabBarThemeData(
+        labelColor: AppColors.white,
+        unselectedLabelColor: Colors.white70,
+        indicatorColor: AppColors.gold,
+      ),
     );
   }
 }

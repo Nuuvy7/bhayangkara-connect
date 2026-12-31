@@ -14,9 +14,16 @@ class ArchiveScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Dokumentasi & E-Arsip'),
-          bottom: const TabBar(
+          // Label tab dipaksa putih agar kontras di atas AppBar navy
+          bottom: TabBar(
             indicatorColor: AppColors.gold,
-            tabs: [Tab(text: 'Galeri'), Tab(text: 'Arsip Dokumen')],
+            indicatorWeight: 3,
+            labelColor: AppColors.white,
+            unselectedLabelColor: Colors.white70,
+            labelStyle: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.w600),
+            unselectedLabelStyle: const TextStyle(fontSize: 13.5),
+            tabs: const [Tab(text: 'Galeri'), Tab(text: 'Arsip Dokumen')],
           ),
         ),
         body: const TabBarView(
