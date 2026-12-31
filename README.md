@@ -1,21 +1,41 @@
 # Bhayangkara Connect
 
-Aplikasi mobile Android untuk **Saka Bhayangkara Ranting Kebayoran Baru** — digitalisasi keanggotaan, presensi QR, kegiatan, E-Learning (Akademi Bhayangkara), E-Arsip, aspirasi, dan Saka Point.
+Aplikasi mobile Android untuk **Saka Bhayangkara Ranting Kebayoran Baru** — digitalisasi keanggotaan, presensi QR, kegiatan, E-Learning (Akademi Bhayangkara), E-Arsip, aspirasi anggota, dan Saka Point.
 
-## Tech Stack
-- **Flutter** (Material 3, tema Navy `#0A192F`/`#102A43` — White — Gold `#D4AF37`)
-- **Supabase** (PostgreSQL, Auth, Storage, RPC transaksional)
-- **Firebase Cloud Messaging** (push notification)
+## Fitur
+- 🔐 Autentikasi anggota (login & pendaftaran dengan verifikasi pengurus)
+- 🪪 Kartu Anggota Digital dengan QR identitas
+- 📷 Presensi QR Code dinamis + pengajuan izin/sakit + rekap kehadiran
+- 📅 Informasi kegiatan & jadwal latihan
+- 🎓 Akademi Bhayangkara — materi & kuis pilihan ganda
+- 🖼️ Dokumentasi galeri kegiatan & E-Arsip dokumen organisasi
+- 💬 Aspirasi anggota dengan pelacakan tindak lanjut
+- ⭐ Saka Point, riwayat transaksi poin & badge pencapaian
 
-## Struktur
+## Teknologi
+| Bagian | Teknologi |
+|---|---|
+| Aplikasi | Flutter (Material 3) + Riverpod |
+| Backend | Supabase (PostgreSQL, Auth, Storage, RPC) |
+| Notifikasi | Firebase Cloud Messaging |
+
+Tema: **Navy Blue** `#0A192F` / `#102A43` — **White** — **Gold** `#D4AF37`.
+
+## Build dari sumber
+```bash
+flutter pub get
+flutter build apk --release   # atau --debug
 ```
-docs/                    BRD, PRD, SRS
-AGENTS.md                Panduan wajib AI coding agent
-supabase/migrations/     Migrasi SQL (skema + RLS + RPC + storage + seed)
-lib/                     Kode Flutter (feature-first, sesuai AGENTS.md)
-```
+Hasil build ada di `build/app/outputs/flutter-apk/`.
 
-## Status
-- [x] Perancangan (BRD/PRD/SRS/AGENTS.md)
-- [x] Migrasi database awal (`001`)
-- [ ] Setup project Flutter (Fase 1 MVP)
+## Unduh
+APK debug terbaru tersedia di tab [**Releases**](../../releases).
+
+## Status Pengembangan
+- [x] Rancangan UI Fase 1 (MVP) — seluruh modul tampilan
+- [ ] Integrasi backend Supabase (autentikasi, database, storage)
+- [ ] Presensi QR asli (kamera) & push notification
+- [ ] Ekspor laporan PDF/Excel
+
+## Lisensi
+Hak cipta © Saka Bhayangkara Ranting Kebayoran Baru.

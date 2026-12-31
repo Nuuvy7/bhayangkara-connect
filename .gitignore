@@ -36,3 +36,9 @@ ios/.symlinks/
 *.log
 .DS_Store
 coverage/
+
+# Dokumen internal & artefak pengembangan (tidak untuk repo publik)
+AGENTS.md
+docs/
+*.iml
+.private/
