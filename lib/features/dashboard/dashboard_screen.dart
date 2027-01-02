@@ -121,8 +121,8 @@ class DashboardScreen extends StatelessWidget {
                           Text(
                             '${profil['krida']} • ${profil['pangkalan']}',
                             style: const TextStyle(
-                                color: AppColors.gold, fontSize: 12,
-                                fontWeight: FontWeight.w600),
+                                color: AppColors.gold, fontSize: 14,
+                                fontWeight: FontWeight.w700, height: 1.25),
                           ),
                         ],
                       ),
