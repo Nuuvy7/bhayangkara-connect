@@ -25,7 +25,19 @@ class AuthState {
 /// ketika kredensial belum diisi (mode uji UI).
 class AuthController extends Notifier<AuthState> {
   @override
-  AuthState build() => const AuthState(stage: AuthStage.belumLogin);
+  AuthState build() {
+    // "Remember me": Supabase memulihkan sesi tersimpan secara otomatis.
+    // Jika masih ada sesi valid, langsung masuk tanpa login ulang.
+    if (AppConfig.isSupabaseConfigured &&
+        SupabaseService.client.auth.currentSession != null &&
+        SupabaseService.client.auth.currentUser != null) {
+      return AuthState(
+        stage: AuthStage.terautentikasi,
+        email: SupabaseService.client.auth.currentUser?.email,
+      );
+    }
+    return const AuthState(stage: AuthStage.belumLogin);
+  }
 
   /// Login email + kata sandi (supabase.auth.signInWithPassword).
   Future<void> login(String email, String password) async {

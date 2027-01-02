@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'attendance_recap_screen.dart';
+import 'scan_live_screen.dart';
+import '../../core/config/app_config.dart';
 
 /// Halaman Scan QR Presensi (tab utama ke-3).
 /// Sementara UI mock — kamera & mobile_scanner diintegrasikan saat backend.
@@ -67,7 +69,12 @@ class ScanScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: () {
+              // Kalau server aktif: buka kamera scanner asli.
+              onPressed: AppConfig.isSupabaseConfigured
+                  ? () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ScanLiveScreen()))
+                  : () {
                 // Konfirmasi hasil scan harus selalu terlihat jelas
                 // agar anggota yakin absensinya tercatat.
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -77,8 +84,12 @@ class ScanScreen extends StatelessWidget {
                   duration: Duration(seconds: 3),
                 ));
               },
-              icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Simulasi Scan Berhasil'),
+              icon: Icon(AppConfig.isSupabaseConfigured
+                  ? Icons.qr_code_scanner
+                  : Icons.check_circle_outline),
+              label: Text(AppConfig.isSupabaseConfigured
+                  ? 'Buka Kamera Scanner'
+                  : 'Simulasi Scan Berhasil'),
             ),
             TextButton(
               onPressed: () => Navigator.push(

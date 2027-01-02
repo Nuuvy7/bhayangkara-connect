@@ -5,6 +5,8 @@ import '../../core/services/data_repository.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
 import 'member_verification_screen.dart';
+import 'create_event_screen.dart';
+import '../attendance/qr_host_screen.dart';
 import '../members/members_list_screen.dart';
 
 /// Panel Admin — hanya tampil & terisi untuk pengurus
@@ -89,11 +91,11 @@ class AdminPanelScreen extends ConsumerWidget {
                   title: const Text('Buat Kegiatan Baru',
                       style: TextStyle(fontSize: 14)),
                   trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Fitur buat kegiatan menyusul di batch berikutnya.'),
-                    ));
-                  },
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const CreateEventScreen()),
+                  ),
                 ),
               ),
             ],
