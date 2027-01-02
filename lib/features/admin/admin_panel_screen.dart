@@ -5,6 +5,7 @@ import '../../core/services/data_repository.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
 import 'member_verification_screen.dart';
+import '../members/members_list_screen.dart';
 
 /// Panel Admin — hanya tampil & terisi untuk pengurus
 /// (super_admin / pamong / dewan_saka / pemimpin_krida).
@@ -70,10 +71,11 @@ class AdminPanelScreen extends ConsumerWidget {
                   title: const Text('Database Anggota',
                       style: TextStyle(fontSize: 14)),
                   trailing: const Icon(Icons.chevron_right, size: 20),
+                  // Daftar seluruh anggota (terpisah dari antrean verifikasi).
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const MemberVerificationScreen()),
+                        builder: (_) => const MembersListScreen()),
                   ),
                 ),
               ),

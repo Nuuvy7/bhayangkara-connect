@@ -8,28 +8,36 @@ class OrganizationScreen extends StatelessWidget {
   const OrganizationScreen({super.key});
 
   // Mock struktur — di backend diambil dari profiles (role & jabatan).
+  // Struktur resmi (data nyata, Februari 2026).
+  // TODO: saat backend matang, ambil dari profiles berdasarkan kolom jabatan.
   static final _struktur = [
     {
       'bagian': 'Pembina (Pamong)',
       'orang': [
-        {'nama': 'AKP Sumarno, S.H.', 'jabatan': 'Pamong Saka'},
+        {'nama': 'Kak Warno', 'jabatan': 'Pamong Saka'},
+      ],
+    },
+    {
+      'bagian': 'Ketua Saka',
+      'orang': [
+        {'nama': 'Tasya Anggraeni', 'jabatan': 'Ketua Saka'},
       ],
     },
     {
       'bagian': 'Dewan Saka (Pengurus Harian)',
       'orang': [
-        {'nama': 'Bayu Setiawan', 'jabatan': 'Ketua Dewan Saka'},
-        {'nama': 'Citra Maharani', 'jabatan': 'Sekretaris'},
-        {'nama': 'Rendi Kusuma', 'jabatan': 'Bendahara'},
+        {'nama': 'Mayta Putri Kartika', 'jabatan': 'Sekretaris'},
+        {'nama': 'Dinar Rahmawati', 'jabatan': 'Bendahara'},
+        {'nama': 'Vincent Aditya', 'jabatan': 'Humas'},
       ],
     },
     {
       'bagian': 'Pemimpin Krida',
       'orang': [
-        {'nama': 'Galih Prasetyo', 'jabatan': 'Pimpin Krida LANTAS'},
-        {'nama': 'Wulan Sari', 'jabatan': 'Pimpin Krida TIBMAS'},
-        {'nama': 'Yoga Aditya', 'jabatan': 'Pimpin Krida P2B'},
-        {'nama': 'Intan Permata', 'jabatan': 'Pimpin Krida TPTKP'},
+        {'nama': 'Muhamad Jundi Al Hafidz', 'jabatan': 'Pimpin Krida P2B'},
+        {'nama': 'Daffa', 'jabatan': 'Pimpin Krida LANTAS'},
+        {'nama': '—', 'jabatan': 'Krida TIBMAS (belum ditetapkan)'},
+        {'nama': '—', 'jabatan': 'Krida TPTKP (belum ditetapkan)'},
       ],
     },
   ];
