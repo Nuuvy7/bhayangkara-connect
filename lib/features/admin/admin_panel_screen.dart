@@ -6,6 +6,11 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
 import 'member_verification_screen.dart';
 import 'create_event_screen.dart';
+import 'announcement_admin_screen.dart';
+import 'leave_review_screen.dart';
+import 'points_admin_screen.dart';
+import 'module_admin_screen.dart';
+import 'audit_log_screen.dart';
 import '../attendance/qr_host_screen.dart';
 import '../members/members_list_screen.dart';
 
@@ -60,51 +65,52 @@ class AdminPanelScreen extends ConsumerWidget {
                 ),
               ),
 
-              // Verifikasi anggota menunggu
-              SectionHeader(title: 'Verifikasi Anggota'),
+              // Verifikasi anggota
+              const SectionHeader(title: 'Verifikasi & Anggota'),
               const _PendingCount(),
+              _menu(context, Icons.people_outline, 'Database Anggota',
+                  const MembersListScreen()),
+              _menu(context, Icons.admin_panel_settings_outlined, 'Beri Saka Point',
+                  const PointsAdminScreen()),
 
-              // Kelola anggota
-              SectionHeader(title: 'Kelola Anggota'),
-              Card(
-                margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
-                child: ListTile(
-                  leading: const Icon(Icons.people_outline, color: AppColors.navy),
-                  title: const Text('Database Anggota',
-                      style: TextStyle(fontSize: 14)),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  // Daftar seluruh anggota (terpisah dari antrean verifikasi).
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const MembersListScreen()),
-                  ),
-                ),
-              ),
+              const SectionHeader(title: 'Kegiatan & Presensi'),
+              _menu(context, Icons.add_circle_outline, 'Buat Kegiatan Baru',
+                  const CreateEventScreen()),
+              _menu(context, Icons.edit_note_outlined, 'Pengajuan Izin',
+                  const LeaveReviewScreen()),
 
-              const SectionHeader(title: 'Kegiatan'),
-              Card(
-                margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
-                child: ListTile(
-                  leading: const Icon(Icons.add_circle_outline,
-                      color: AppColors.navy),
-                  title: const Text('Buat Kegiatan Baru',
-                      style: TextStyle(fontSize: 14)),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const CreateEventScreen()),
-                  ),
-                ),
-              ),
+              const SectionHeader(title: 'Komunikasi'),
+              _menu(context, Icons.campaign_outlined, 'Pengumuman Baru',
+                  const AnnouncementAdminScreen()),
+
+              const SectionHeader(title: 'Konten & Arsip'),
+              _menu(context, Icons.school_outlined, 'Modul Akademi Baru',
+                  const ModuleAdminScreen()),
+
+              const SectionHeader(title: 'Tata Kelola'),
+              _menu(context, Icons.receipt_long_outlined, 'Audit Log',
+                  const AuditLogScreen()),
             ],
           );
         },
       ),
     );
   }
+
+  Widget _menu(BuildContext context, IconData icon, String label, Widget halaman) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      child: ListTile(
+        leading: Icon(icon, color: AppColors.navy),
+        title: Text(label, style: const TextStyle(fontSize: 14)),
+        trailing: const Icon(Icons.chevron_right, size: 20),
+        onTap: () => Navigator.push(
+            context, MaterialPageRoute(builder: (_) => halaman)),
+      ),
+    );
+  }
 }
+
 
 class _PendingCount extends ConsumerWidget {
   const _PendingCount();

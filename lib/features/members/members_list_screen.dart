@@ -1,26 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/data/mock_data.dart';
+import '../../core/services/data_repository.dart';
 import '../../core/widgets/status_badge.dart';
-// CATATAN KEAMANAN: akses halaman ini wajib divalidasi role di sisi server
-// (RLS Supabase) saat backend aktif — menyembunyikan menu di UI saja
-// tidak cukup, sesuai evaluasi Pamong.
 
-/// Database anggota (untuk pengurus): pencarian + filter krida (PRD 3.2).
-class MembersListScreen extends StatefulWidget {
+/// Database anggota — data live dari Supabase (RLS: pengurus melihat semua).
+class MembersListScreen extends ConsumerStatefulWidget {
   const MembersListScreen({super.key});
 
   @override
-  State<MembersListScreen> createState() => _MembersListScreenState();
+  ConsumerState<MembersListScreen> createState() => _MembersListScreenState();
 }
 
-class _MembersListScreenState extends State<MembersListScreen> {
+class _MembersListScreenState extends ConsumerState<MembersListScreen> {
   String _query = '';
   String? _krida;
 
   @override
   Widget build(BuildContext context) {
-    final hasil = MockData.anggota.where((a) {
+    final semua = ref.watch(daftarAnggotaProvider).value ?? [];
+    final hasil = semua.where((a) {
       final cocokQuery = _query.isEmpty ||
           (a['nama'] as String).toLowerCase().contains(_query.toLowerCase()) ||
           (a['nomor'] as String).toLowerCase().contains(_query.toLowerCase());
@@ -66,43 +65,50 @@ class _MembersListScreenState extends State<MembersListScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: hasil.length,
-              itemBuilder: (context, i) {
-                final a = hasil[i];
-                final pending = a['status'] == 'Pending';
-                return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: pending
-                          ? AppColors.warning.withValues(alpha: 0.15)
-                          : AppColors.navy.withValues(alpha: 0.1),
-                      child: Text(
-                        (a['nama'] as String)[0],
-                        style: TextStyle(
-                          color: pending ? AppColors.warning : AppColors.navy,
-                          fontWeight: FontWeight.w700,
+            child: hasil.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: hasil.length,
+                    itemBuilder: (context, i) {
+                      final a = hasil[i];
+                      final status = a['status'] as String;
+                      final pending = status == 'pending_verification';
+                      final roleLabel = switch (a['role']) {
+                        'super_admin' => 'Super Admin',
+                        'pamong' => 'Pamong',
+                        'dewan_saka' => 'Dewan Saka',
+                        'pemimpin_krida' => 'Pimpin Krida',
+                        _ => 'Anggota',
+                      };
+                      return Card(
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: pending
+                                ? AppColors.warning.withValues(alpha: 0.15)
+                                : AppColors.navy.withValues(alpha: 0.1),
+                            child: Text(
+                              (a['nama'] as String)[0],
+                              style: TextStyle(
+                                color: pending ? AppColors.warning : AppColors.navy,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          title: Text(a['nama'] as String,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 14)),
+                          subtitle: Text(
+                              '${a['nomor']} • ${a['krida']}\n$roleLabel',
+                              style: const TextStyle(fontSize: 12, height: 1.35)),
+                          isThreeLine: true,
+                          trailing: StatusBadge(
+                            label: pending ? 'Pending' : 'Aktif',
+                            color: pending ? AppColors.warning : AppColors.success,
+                          ),
                         ),
-                      ),
-                    ),
-                    title: Text(a['nama'] as String,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 14)),
-                    subtitle: Text(
-                        '${a['nomor']} • ${a['krida']}',
-                        style: const TextStyle(fontSize: 12)),
-                    // TODO(backend): ketuk kartu -> verifikasi anggota
-                    // via rpc_verify_member (hanya pengurus berwenang).
-                    trailing: StatusBadge(
-                      label: a['status'] as String,
-                      color: pending
-                          ? AppColors.warning
-                          : AppColors.success,
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),

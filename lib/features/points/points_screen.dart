@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/data/mock_data.dart';
+import '../../core/services/data_repository.dart';
 import '../../core/widgets/section_header.dart';
 
-/// Saka Point: total, riwayat transaksi, dan badge (PRD 3.9).
-class PointsScreen extends StatelessWidget {
+/// Saka Point: total, riwayat transaksi, dan badge — data live.
+class PointsScreen extends ConsumerWidget {
   const PointsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final p = MockData.profil;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stat = ref.watch(statistikProvider).value;
+    final riwayat = ref.watch(riwayatPoinProvider).value ?? [];
+    final badges = ref.watch(badgeSayaProvider).value ?? [];
+
     return Scaffold(
       appBar: AppBar(title: const Text('Saka Point & Penghargaan')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          // Kartu total poin
           Container(
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(20),
@@ -34,7 +37,7 @@ class PointsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${p['poin']} Poin',
+                      '${stat?['poin'] ?? 0} poin',
                       style: const TextStyle(
                         color: AppColors.gold,
                         fontSize: 26,
@@ -42,7 +45,7 @@ class PointsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Total terverifikasi • Peringkat 5 dari 46 anggota',
+                      '${stat?['badge'] ?? 0} badge tercapai',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 11.5,
@@ -54,17 +57,19 @@ class PointsScreen extends StatelessWidget {
             ),
           ),
 
-          SectionHeader(title: 'Badge Pencapaian'),
+          const SectionHeader(title: 'Badge Pencapaian'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: MockData.badges.take(4).map((b) {
-                final tercapai = b['tercapai'] as bool;
-                return Expanded(
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: badges.map((b) {
+                final tercapai = b['tercapai'] == true;
+                return SizedBox(
+                  width: 76,
                   child: Column(
                     children: [
                       Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
@@ -102,35 +107,43 @@ class PointsScreen extends StatelessWidget {
             ),
           ),
 
-          SectionHeader(title: 'Riwayat Poin'),
-          ...MockData.transaksiPoin.map((t) {
-            final poin = t['poin'] as int;
-            return Card(
-              child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.navy.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
+          const SectionHeader(title: 'Riwayat Poin'),
+          if (riwayat.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                  child: Text('Belum ada transaksi poin.',
+                      style: TextStyle(fontSize: 12.5))),
+            )
+          else
+            ...riwayat.map((t) {
+              final poin = t['poin'] as int;
+              return Card(
+                child: ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.navy.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.receipt_long_outlined,
+                        color: AppColors.navy, size: 22),
                   ),
-                  child: const Icon(Icons.receipt_long_outlined,
-                      color: AppColors.navy, size: 22),
-                ),
-                title: Text(t['keterangan'] as String,
-                    style: const TextStyle(fontSize: 13.5)),
-                subtitle: Text(t['tanggal'] as String,
-                    style: const TextStyle(fontSize: 11.5)),
-                trailing: Text(
-                  '+$poin',
-                  style: const TextStyle(
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                  title: Text(t['keterangan'] as String,
+                      style: const TextStyle(fontSize: 13.5)),
+                  subtitle: Text(t['tanggal'] as String,
+                      style: const TextStyle(fontSize: 11.5)),
+                  trailing: Text(
+                    poin > 0 ? '+$poin' : '$poin',
+                    style: TextStyle(
+                      color: poin > 0 ? AppColors.success : AppColors.danger,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
         ],
       ),
     );

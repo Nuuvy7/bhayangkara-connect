@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/data/mock_data.dart';
+import '../../core/services/data_repository.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
 
-/// Aspirasi Anggota: kirim & pantau tindak lanjut (PRD 3.7).
-class AspirationsScreen extends StatelessWidget {
+/// Aspirasi Anggota: kirim & pantau tindak lanjut — data live.
+class AspirationsScreen extends ConsumerWidget {
   const AspirationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(aspirasiProvider).value ?? [];
     return Scaffold(
       appBar: AppBar(title: const Text('Aspirasi Anggota')),
       floatingActionButton: FloatingActionButton.extended(
@@ -22,86 +24,119 @@ class AspirationsScreen extends StatelessWidget {
         icon: const Icon(Icons.add_comment_outlined),
         label: const Text('Kirim Aspirasi'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 80),
-        children: [
-          SectionHeader(title: 'Riwayat Aspirasiku'),
-          ...MockData.aspirasi.map((a) => Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              a['judul'] as String,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
+      body: RefreshIndicator(
+        color: AppColors.navy,
+        onRefresh: () async => ref.invalidate(aspirasiProvider),
+        child: list.isEmpty
+            ? ListView(children: const [
+                SizedBox(height: 120),
+                Center(child: Text('Belum ada aspirasi terkirim.')),
+              ])
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 80),
+                children: [
+                  const SectionHeader(title: 'Riwayat Aspirasiku'),
+                  ...list.map((a) => Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      a['judul'] as String,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                  StatusBadge(
+                                    label: a['status'] as String,
+                                    color: StatusBadge.warnaStatus(
+                                        (a['status'] as String).replaceAll(' ', '_')),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ),
-                          StatusBadge(
-                            label: a['status'] as String,
-                            color: StatusBadge.warnaStatus(
-                                (a['status'] as String).toLowerCase()),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${a['kategori']} • ${a['tanggal']}',
-                        style: TextStyle(
-                            fontSize: 11.5, color: Colors.grey.shade600),
-                      ),
-                      if ((a['balasan'] as String).isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppColors.softGray,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            'Tindak lanjut: ${a['balasan']}',
-                            style: const TextStyle(
-                                fontSize: 12, fontStyle: FontStyle.italic),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${a['kategori']} • ${a['tanggal']}',
+                                style: TextStyle(
+                                    fontSize: 11.5, color: Colors.grey.shade600),
+                              ),
+                              if ((a['balasan'] as String).isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.softGray,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    'Tindak lanjut: ${a['balasan']}',
+                                    style: const TextStyle(
+                                        fontSize: 12, fontStyle: FontStyle.italic),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-              )),
-        ],
+                      )),
+                ],
+              ),
       ),
     );
   }
 }
 
-/// Formulir penyampaian aspirasi (kritik/saran/evaluasi/usulan).
-class AspirationFormScreen extends StatefulWidget {
+class AspirationFormScreen extends ConsumerStatefulWidget {
   const AspirationFormScreen({super.key});
 
   @override
-  State<AspirationFormScreen> createState() => _AspirationFormScreenState();
+  ConsumerState<AspirationFormScreen> createState() => _AspirationFormScreenState();
 }
 
-class _AspirationFormScreenState extends State<AspirationFormScreen> {
-  String _kategori = 'Kritik & Saran';
+class _AspirationFormScreenState extends ConsumerState<AspirationFormScreen> {
+  String _kategori = 'kritik_saran';
   bool _anonim = false;
+  bool _kirim = false;
   final _judulC = TextEditingController();
   final _isiC = TextEditingController();
 
-  static const _kategoriList = [
-    'Kritik & Saran',
-    'Evaluasi Kegiatan',
-    'Usulan Proker',
-    'Laporan Internal',
-  ];
+  static const _kategoriList = {
+    'kritik_saran': 'Kritik & Saran',
+    'evaluasi_kegiatan': 'Evaluasi Kegiatan',
+    'usulan_proker': 'Usulan Proker',
+    'laporan_internal': 'Laporan Internal',
+  };
+
+  Future<void> _submit() async {
+    if (_judulC.text.isEmpty || _isiC.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Judul dan isi wajib diisi.')));
+      return;
+    }
+    setState(() => _kirim = true);
+    try {
+      await kirimAspirasi(
+          kategori: _kategori, judul: _judulC.text.trim(), isi: _isiC.text.trim(), anonim: _anonim);
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Aspirasi terkirim. Status awal: Terkirim.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: const Text('Gagal mengirim aspirasi.'),
+          backgroundColor: AppColors.danger));
+    }
+    if (mounted) setState(() => _kirim = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,25 +168,23 @@ class _AspirationFormScreenState extends State<AspirationFormScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Kategori',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13)),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    children: _kategoriList.map((k) {
-                      final aktif = k == _kategori;
+                    children: _kategoriList.entries.map((e) {
+                      final aktif = e.key == _kategori;
                       return ChoiceChip(
-                        label: Text(k, style: const TextStyle(fontSize: 11.5)),
+                        label: Text(e.value, style: const TextStyle(fontSize: 11.5)),
                         selected: aktif,
-                        onSelected: (_) => setState(() => _kategori = k),
+                        onSelected: (_) => setState(() => _kategori = e.key),
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: 14),
                   TextField(
                     controller: _judulC,
-                    decoration:
-                        const InputDecoration(labelText: 'Judul Aspirasi'),
+                    decoration: const InputDecoration(labelText: 'Judul Aspirasi'),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -167,8 +200,7 @@ class _AspirationFormScreenState extends State<AspirationFormScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Kirim sebagai anonim',
                         style: TextStyle(fontSize: 13.5)),
-                    subtitle: const Text(
-                        'Identitasmu disembunyikan dari Dewan Saka.',
+                    subtitle: const Text('Identitasmu disembunyikan dari Dewan Saka.',
                         style: TextStyle(fontSize: 11.5)),
                     value: _anonim,
                     activeColor: AppColors.navy,
@@ -180,14 +212,11 @@ class _AspirationFormScreenState extends State<AspirationFormScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content:
-                    Text('Aspirasi terkirim. Status awal: Terkirim.'),
-              ));
-            },
-            child: const Text('Kirim'),
+            onPressed: _kirim ? null : _submit,
+            child: _kirim
+                ? const SizedBox(height: 20, width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                : const Text('Kirim'),
           ),
         ],
       ),
