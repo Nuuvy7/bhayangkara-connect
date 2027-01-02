@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/data/mock_data.dart';
+import '../../core/services/data_repository.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../core/widgets/section_header.dart';
 import '../auth/auth_controller.dart';
+import '../admin/admin_panel_screen.dart';
 import '../attendance/attendance_recap_screen.dart';
 import '../points/points_screen.dart';
 import '../archive/archive_screen.dart';
@@ -14,19 +17,20 @@ import 'digital_card_screen.dart';
 import 'friends_screen.dart';
 import 'organization_screen.dart';
 
-/// Tab Profil: data diri lengkap, menu terkelompokkan per peran, dan keluar.
+/// Tab Profil: data diri live dari Supabase, menu terkelompokkan, keluar.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = MockData.profil;
+    final profil = ref.watch(profilSayaProvider).value ?? MockData.profil;
+    final pengurus = apakahPengurus(profil);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // --- Kartu identitas lengkap ---
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
@@ -35,7 +39,6 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      // Avatar navy + ikon emas (konsisten dengan Beranda)
                       const CircleAvatar(
                         radius: 32,
                         backgroundColor: AppColors.navySoft,
@@ -48,33 +51,35 @@ class ProfileScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              p['nama'] as String,
+                              profil['nama'] as String,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
                             ),
-                            Text(p['nomor'] as String,
+                            Text(profil['nomor'] as String,
                                 style: const TextStyle(fontSize: 12)),
                             const SizedBox(height: 6),
                             StatusBadge(
-                                label: p['status'] as String,
-                                color: AppColors.success),
+                                label: profil['status'] as String,
+                                color: (profil['status'] as String) == 'Aktif'
+                                    ? AppColors.success
+                                    : AppColors.warning),
                           ],
                         ),
                       ),
                     ],
                   ),
                   const Divider(height: 20),
-                  _infoRow(Icons.groups_outlined, 'Krida', p['krida'] as String),
-                  _infoRow(Icons.school_outlined, 'Pangkalan', p['pangkalan'] as String),
-                  _infoRow(Icons.workspace_premium_outlined, 'Jabatan', p['jabatan'] as String),
+                  _infoRow(Icons.groups_outlined, 'Krida', profil['krida'] as String),
+                  _infoRow(Icons.school_outlined, 'Pangkalan', profil['pangkalan'] as String),
+                  _infoRow(Icons.workspace_premium_outlined, 'Peran',
+                      (profil['role'] as String?)?.replaceAll('_', ' ') ?? 'Anggota'),
                   TextButton.icon(
                     onPressed: () {
-                      // TODO(backend): unggah avatar + edit profil terhubung Supabase.
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                            content: Text('Edit profil tersedia saat backend aktif.')),
+                            content: Text('Edit profil tersedia di batch berikutnya.')),
                       );
                     },
                     icon: const Icon(Icons.edit_outlined, size: 16),
@@ -85,7 +90,6 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
 
-          // --- Akun Anggota ---
           const SectionHeader(title: 'Akun Anggota'),
           _menu(context, Icons.badge_outlined, 'Kartu Anggota Digital',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
@@ -100,35 +104,37 @@ class ProfileScreen extends ConsumerWidget {
           _menu(context, Icons.account_tree_outlined, 'Struktur Organisasi',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OrganizationScreen()))),
 
-          // --- Pengurus & Arsip ---
-          const SectionHeader(title: 'Pengurus & Arsip'),
+          // Menu administratif hanya untuk pengurus (validasi server via RLS).
+          if (pengurus) ...[
+            const SectionHeader(title: 'Panel Pengurus'),
+            _menu(context, Icons.admin_panel_settings_outlined, 'Panel Admin',
+                () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPanelScreen()))),
+            _menu(context, Icons.people_outline, 'Database Anggota',
+                () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembersListScreen()))),
+          ],
+
+          const SectionHeader(title: 'Pengaturan'),
           _menu(context, Icons.folder_outlined, 'Dokumentasi & E-Arsip',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchiveScreen()))),
-          _menu(context, Icons.people_outline, 'Database Anggota',
-              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembersListScreen()))),
-
-          // --- Pengaturan ---
-          const SectionHeader(title: 'Pengaturan'),
           _menu(context, Icons.notifications_outlined, 'Pengaturan Notifikasi', () {}),
           _menu(context, Icons.lock_outline, 'Ubah Kata Sandi', () {}),
           _menu(context, Icons.help_outline, 'Bantuan & Kontak Pembina', () {}),
 
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            // Garis merah tipis agar proporsional, bukan hitam tebal
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.danger,
               side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
             ),
-            onPressed: () {
-              ref.read(authControllerProvider.notifier).logout();
-            },
+            onPressed: () => ref.read(authControllerProvider.notifier).logout(),
             icon: const Icon(Icons.logout),
             label: const Text('Keluar'),
           ),
           const SizedBox(height: 8),
           Text(
-            'Bhayangkara Connect v0.1.1 (Fase 1 UI)',
+            AppConfig.isSupabaseConfigured
+                ? 'Bhayangkara Connect — tersambung server'
+                : 'Bhayangkara Connect — mode uji (tanpa server)',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
           ),
