@@ -34,9 +34,9 @@ class OrganizationScreen extends StatelessWidget {
     {
       'bagian': 'Pemimpin Krida',
       'orang': [
-        {'nama': 'Muhamad Jundi Al Hafidz', 'jabatan': 'Pimpin Krida P2B'},
-        {'nama': 'Daffa', 'jabatan': 'Pimpin Krida LANTAS'},
+        {'nama': '—', 'jabatan': 'Krida LANTAS (belum ditetapkan)'},
         {'nama': '—', 'jabatan': 'Krida TIBMAS (belum ditetapkan)'},
+        {'nama': '—', 'jabatan': 'Krida P2B (belum ditetapkan)'},
         {'nama': '—', 'jabatan': 'Krida TPTKP (belum ditetapkan)'},
       ],
     },
