@@ -19,20 +19,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passC = TextEditingController();
   String? _pangkalan;
 
-  // Daftar sekolah di wilayah Ranting Kebayoran Baru.
+  // Daftar sekolah menengah di wilayah Ranting Kebayoran Baru.
   static const _daftarPangkalan = [
     'SMKN 6 Jakarta',
     'SMAN 82 Jakarta',
     'SMKN 29 Jakarta',
     'SMKN 15 Jakarta',
     'SMA Negeri 46 Jakarta',
-    'SMPN 73 Jakarta',
-    'SMPN 85 Jakarta',
-    'SMPN 97 Jakarta',
-    'SDN Kebayoran Baru 01',
-    'SDN Kebayoran Baru 06',
-    'SDN Melawai 01',
-    'SDN Gunung 02',
     'Lainnya / Umum',
   ];
 
