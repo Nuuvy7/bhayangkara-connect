@@ -104,23 +104,25 @@ class DashboardScreen extends StatelessWidget {
                           Text(
                             'Selamat datang,',
                             style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.75),
-                                fontSize: 13),
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 15),
                           ),
-                          // Nama diperbesar agar mudah dikenali sekilas
+                          // Nama sangat menonjol: elemen identitas utama header
                           Text(
                             profil['nama'] as String,
                             style: const TextStyle(
                               color: AppColors.white,
                               fontWeight: FontWeight.w800,
-                              fontSize: 21,
+                              fontSize: 24,
                               height: 1.15,
+                              letterSpacing: 0.2,
                             ),
                           ),
                           Text(
                             '${profil['krida']} • ${profil['pangkalan']}',
                             style: const TextStyle(
-                                color: AppColors.goldText, fontSize: 11),
+                                color: AppColors.gold, fontSize: 12,
+                                fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),

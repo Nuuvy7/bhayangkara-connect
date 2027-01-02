@@ -9,10 +9,13 @@ abstract class AppColors {
   static const Color navySoft = Color(0xFF1B3A5C);
   static const Color white = Color(0xFFFFFFFF);
   static const Color softGray = Color(0xFFF0F4F8);
-  static const Color gold = Color(0xFFD4AF37);
-  static const Color goldSoft = Color(0xFFC5A059);
+  /// Aksen utama di atas latar navy: champagne terang (pengganti emas klasik
+  /// yang sulit terlihat di luar ruangan).
+  static const Color gold = Color(0xFFF2CC5D);
+  static const Color goldSoft = Color(0xFFE3B23C);
   /// Emas gelap khusus TEKS di atas latar putih agar kontras terbaca di lapangan.
-  static const Color goldText = Color(0xFF6E560C);
+  /// Aksen untuk TEKS di atas latar putih: bronze gelap berkelas.
+  static const Color goldText = Color(0xFF7A5217);
   static const Color success = Color(0xFF2E7D32);
   static const Color warning = Color(0xFFED6C02);
   static const Color danger = Color(0xFFC62828);
@@ -24,7 +27,7 @@ class AppTheme {
   static ThemeData get light {
     final scheme = ColorScheme.light(
       primary: AppColors.navy,
-      secondary: AppColors.gold,
+      secondary: AppColors.goldSoft,
       surface: AppColors.white,
       error: AppColors.danger,
     );
