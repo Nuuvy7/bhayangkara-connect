@@ -11,6 +11,8 @@ import '../archive/archive_screen.dart';
 import '../members/members_list_screen.dart';
 import '../aspirations/aspirations_screen.dart';
 import 'digital_card_screen.dart';
+import 'friends_screen.dart';
+import 'organization_screen.dart';
 
 /// Tab Profil: data diri lengkap, menu terkelompokkan per peran, dan keluar.
 class ProfileScreen extends ConsumerWidget {
@@ -93,6 +95,10 @@ class ProfileScreen extends ConsumerWidget {
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PointsScreen()))),
           _menu(context, Icons.campaign_outlined, 'Aspirasi Saya',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
+          _menu(context, Icons.group_add_outlined, 'Teman Sesama Anggota',
+              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FriendsScreen()))),
+          _menu(context, Icons.account_tree_outlined, 'Struktur Organisasi',
+              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OrganizationScreen()))),
 
           // --- Pengurus & Arsip ---
           const SectionHeader(title: 'Pengurus & Arsip'),

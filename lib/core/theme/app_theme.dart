@@ -12,12 +12,12 @@ abstract class AppColors {
   static const Color gold = Color(0xFFD4AF37);
   static const Color goldSoft = Color(0xFFC5A059);
   /// Emas gelap khusus TEKS di atas latar putih agar kontras terbaca di lapangan.
-  static const Color goldText = Color(0xFF8A6D14);
+  static const Color goldText = Color(0xFF6E560C);
   static const Color success = Color(0xFF2E7D32);
   static const Color warning = Color(0xFFED6C02);
   static const Color danger = Color(0xFFC62828);
-  static const Color textPrimary = Color(0xFF172B4D);
-  static const Color textSecondary = Color(0xFF5E6D82);
+  static const Color textPrimary = Color(0xFF101828);
+  static const Color textSecondary = Color(0xFF475467);
 }
 
 class AppTheme {
@@ -32,6 +32,11 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.softGray,
+      // Teks tubuh default memakai warna gelap berkontras tinggi
+      textTheme: const TextTheme(
+        bodyMedium: TextStyle(color: AppColors.textPrimary, height: 1.4),
+        bodySmall: TextStyle(color: AppColors.textSecondary, height: 1.35),
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.navy,
         foregroundColor: AppColors.white,

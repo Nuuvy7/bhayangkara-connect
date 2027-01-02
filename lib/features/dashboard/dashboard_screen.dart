@@ -6,10 +6,13 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/status_badge.dart';
 import '../attendance/attendance_recap_screen.dart';
 import '../archive/archive_screen.dart';
+import '../members/members_list_screen.dart';
 import '../members/digital_card_screen.dart';
 import '../aspirations/aspirations_screen.dart';
 import '../events/events_screen.dart';
 import '../points/points_screen.dart';
+import '../members/friends_screen.dart';
+import '../members/organization_screen.dart';
 
 /// Beranda: sapaan personal, pengumuman, kegiatan terdekat,
 /// dan akses cepat ke fitur utama (PRD 3.1).
@@ -101,15 +104,17 @@ class DashboardScreen extends StatelessWidget {
                           Text(
                             'Selamat datang,',
                             style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 12),
+                                color: Colors.white.withValues(alpha: 0.75),
+                                fontSize: 13),
                           ),
+                          // Nama diperbesar agar mudah dikenali sekilas
                           Text(
                             profil['nama'] as String,
                             style: const TextStyle(
                               color: AppColors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 21,
+                              height: 1.15,
                             ),
                           ),
                           Text(
@@ -129,21 +134,62 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
 
-          // --- Akses Cepat: mengisi fungsi yang TIDAK ada di navigasi bawah ---
+          // --- Akses Cepat: fungsi yang TIDAK ada di navigasi bawah ---
           SectionHeader(title: 'Akses Cepat'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Column(
               children: [
-                _quickAccess(context, Icons.fact_check_outlined, 'Rekap Hadir',
-                    AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRecapScreen()))),
-                _quickAccess(context, Icons.badge_outlined, 'Kartu Anggota',
-                    AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
-                _quickAccess(context, Icons.folder_outlined, 'E-Arsip',
-                    AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchiveScreen()))),
-                _quickAccess(context, Icons.campaign_outlined, 'Aspirasi',
-                    AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
+                Row(
+                  children: [
+                    _quickAccess(context, Icons.fact_check_outlined, 'Rekap Hadir',
+                        AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRecapScreen()))),
+                    _quickAccess(context, Icons.badge_outlined, 'Kartu Anggota',
+                        AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DigitalCardScreen()))),
+                    _quickAccess(context, Icons.folder_outlined, 'E-Arsip',
+                        AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchiveScreen()))),
+                    _quickAccess(context, Icons.campaign_outlined, 'Aspirasi',
+                        AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AspirationsScreen()))),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _quickAccess(context, Icons.group_add_outlined, 'Teman',
+                        AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FriendsScreen()))),
+                    _quickAccess(context, Icons.account_tree_outlined, 'Struktur',
+                        AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OrganizationScreen()))),
+                    _quickAccess(context, Icons.stars_outlined, 'Saka Point',
+                        AppColors.goldText, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PointsScreen()))),
+                    _quickAccess(context, Icons.people_outline, 'Anggota',
+                        AppColors.navy, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembersListScreen()))),
+                  ],
+                ),
               ],
+            ),
+          ),
+
+          // --- Statistik Keaktifan Anggota ---
+          SectionHeader(title: 'Statistik Keaktifan'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _statik('92%', 'Kehadiran', AppColors.success),
+                    _pembatas(),
+                    _statik('340', 'Poin', AppColors.goldText),
+                    _pembatas(),
+                    _statik('2', 'Badge', AppColors.navy),
+                    _pembatas(),
+                    _statik('4x', 'Streak', AppColors.warning),
+                  ],
+                ),
+              ),
             ),
           ),
 
@@ -231,6 +277,28 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _statik(String angka, String label, Color warna) {
+    return Column(
+      children: [
+        Text(angka,
+            style: TextStyle(
+                fontSize: 18, fontWeight: FontWeight.w800, color: warna)),
+        const SizedBox(height: 2),
+        Text(label,
+            style: const TextStyle(
+                fontSize: 10.5, color: AppColors.textSecondary)),
+      ],
+    );
+  }
+
+  Widget _pembatas() {
+    return Container(
+      width: 1,
+      height: 28,
+      color: Colors.grey.shade300,
     );
   }
 
