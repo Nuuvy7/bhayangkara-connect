@@ -17,7 +17,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailC = TextEditingController();
   final _passC = TextEditingController();
   bool _obscure = true;
-  bool _loading = false;
 
   void _submit() {
     if (_emailC.text.isEmpty || _passC.text.isEmpty) {
@@ -26,18 +25,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ));
       return;
     }
-    setState(() => _loading = true);
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (!mounted) return;
-      ref.read(authControllerProvider.notifier).login(
-            _emailC.text.trim(),
-            _passC.text,
-          );
-    });
+    // Langsung panggil controller — loading & error diambil dari state-nya.
+    ref.read(authControllerProvider.notifier).login(
+          _emailC.text.trim(),
+          _passC.text,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+    final _loading = authState.loading;
+    // Tampilkan pesan error dari controller sekali saja.
+    ref.listen(authControllerProvider, (prev, next) {
+      if (next.error != null && next.error != prev?.error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next.error!), backgroundColor: AppColors.danger),
+        );
+      }
+    });
     return Scaffold(
       backgroundColor: AppColors.navy,
       body: SafeArea(
