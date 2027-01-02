@@ -14,11 +14,20 @@ class StructureService {
       final rows = await _c
           .from('organizational_structure')
           .select('id, section, name, position, order_index')
-          .eq('is_active', true)
-          .order('order_index', ascending: true);
+          .eq('is_active', true);
       final list = (rows as List)
           .map((r) => Map<String, dynamic>.from(r as Map))
           .toList();
+      // Urutan bagian FIXED: Pamong > Ketua Saka > BPH (Dewan) > Krida.
+      const urutanBagian = ['Pamong', 'Ketua Saka', 'Dewan Saka', 'Pemimpin Krida'];
+      list.sort((a, b) {
+        final ia = urutanBagian.indexOf(a['section'] as String);
+        final ib = urutanBagian.indexOf(b['section'] as String);
+        final ka = ia < 0 ? 99 : ia;
+        final kb = ib < 0 ? 99 : ib;
+        if (ka != kb) return ka.compareTo(kb);
+        return ((a['order_index'] ?? 99) as int).compareTo((b['order_index'] ?? 99) as int);
+      });
       return list.isEmpty ? _fallback : list;
     } catch (_) {
       // Tabel belum dibuat -> tampilkan data awal statis.
